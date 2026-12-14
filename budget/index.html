@@ -272,7 +272,7 @@ const SEED=$('#seed').textContent;
 let S=JSON.parse(SEED);
 let ui={tab:'plan',ym:TODAY.slice(0,7),per:''};
 /* Where budget.json lives. Leave blank to detect it: the file is saved next to index.html, on the branch and folder GitHub Pages serves. */
-const REPO={owner:'',repo:'',branch:'',path:''};
+const REPO={owner:'tylervinson',repo:'tylervinson',branch:'',path:''};
 let dirty=false,busy=false,wTimer=null,KEY=null,TOKEN='',SALT='',SHA='',USER='';
 
 /* ---------- occurrences ---------- */
@@ -533,7 +533,7 @@ async function ghPut(text,sha,msg){
   if(!r.ok)throw new Error('put '+r.status);
   return (await r.json()).content.sha;
 }
-async function packed(){S.savedAt=Date.now();return JSON.stringify({format:'household-budget-encrypted',v:2,salt:SALT,token:await seal(KEY,TOKEN),data:await seal(KEY,JSON.stringify(S))})}
+async function packed(){S.savedAt=Date.now();return JSON.stringify({format:'household-budget-encrypted',v:2,repo:{owner:REPO.owner,repo:REPO.repo,branch:REPO.branch,path:REPO.path},salt:SALT,token:await seal(KEY,TOKEN),data:await seal(KEY,JSON.stringify(S))})}
 async function writeNow(sha){busy=true;try{SHA=await ghPut(await packed(),sha===undefined?SHA:sha);dirty=false;hideConflict();setSync('Saved',true)}finally{busy=false}}
 function save(){dirty=true;render();if(!KEY)return;setSync('Saving…');clearTimeout(wTimer);wTimer=setTimeout(flush,1500)}
 async function flush(){
@@ -560,11 +560,12 @@ let REMOTE=null,START=null;
 function lockView(html){$('#lbody').innerHTML=html;$('#login').classList.add('on')}
 function repoFields(){return `<details class="f"${REPO.owner&&REPO.repo?'':' open'}><summary class="sub" style="cursor:pointer;font-size:14px;min-height:32px">Repository: ${esc(REPO.owner&&REPO.repo?REPO.owner+'/'+REPO.repo:'not detected')}</summary>
   <div class="g2" style="margin-top:.5rem"><div class="f"><label for="r_owner">GitHub user</label><input id="r_owner" value="${esc(REPO.owner)}"></div><div class="f"><label for="r_repo">Repository</label><input id="r_repo" value="${esc(REPO.repo)}"></div>
-  <div class="f"><label for="r_branch">Branch</label><input id="r_branch" value="${esc(REPO.branch)}" placeholder="Detect"></div><div class="f"><label for="r_path">File</label><input id="r_path" value="${esc(REPO.path)}" placeholder="Next to index.html"></div></div></details>`}
+  <div class="f"><label for="r_branch">Branch</label><input id="r_branch" placeholder="Detect automatically"></div><div class="f"><label for="r_path">File</label><input id="r_path" placeholder="Next to index.html"></div></div></details>`}
 function readRepo(){[['owner','r_owner'],['repo','r_repo'],['branch','r_branch'],['path','r_path']].forEach(([k,id])=>{const e=$('#'+id);if(e&&e.value.trim())REPO[k]=e.value.trim()})}
+function needRepo(){if(REPO.owner&&REPO.repo)return false;try{const o=JSON.parse(REMOTE.text);return !(o.repo&&o.repo.owner)}catch(e){return true}}
 function loginForm(msg){
   lockView(`<h2>Household budget</h2><p class="sub" style="margin:0 0 .5rem">Sign in to open your budget.</p>
-  <form id="lf"><div class="f"><label for="l_user">Username</label><input id="l_user" autocomplete="username" required></div>
+  <form id="lf">${needRepo()?repoFields():''}<div class="f"><label for="l_user">Username</label><input id="l_user" autocomplete="username" required></div>
   <div class="f"><label for="l_pass">Password</label><input id="l_pass" type="password" autocomplete="current-password" required></div>
   ${msg?`<p class="neg" style="font-size:14px;margin:0 0 .5rem">${esc(msg)}</p>`:''}
   <button class="btn pri wide">Sign in</button></form>`);
@@ -579,48 +580,62 @@ function setupForm(msg){
   <span class="hint">On GitHub: Settings, Developer settings, Fine-grained tokens, Generate new token. Pick this repository only, and set Contents to Read and write.</span></div>
   <div class="f"><label for="s_file">Starting data (optional)</label>${START?`<span class="hint">Using the unencrypted budget.json found in the repository. It will be replaced with the encrypted version.</span>`:`<input id="s_file" type="file" accept=".json,application/json"><span class="hint">Pick the budget.json I sent you to start with your current bills and paychecks.</span>`}</div>
   ${msg?`<p class="neg" style="font-size:14px;margin:0 0 .5rem">${esc(msg)}</p>`:''}
-  <button class="btn pri wide">Create encrypted budget</button></form>`);
+  <button class="btn pri wide">Create encrypted budget</button>
+  <p class="note">Already set up? GitHub Pages can take a minute or two to publish a new budget.json. Reload this page shortly and the sign-in screen will appear.</p></form>`);
 }
+async function pagesCopy(){
+  // The copy GitHub Pages publishes next to this page. Works for private repositories and custom domains.
+  try{const r=await fetch('budget.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=await r.text();JSON.parse(t);return{text:t,sha:null,pages:true}}catch(e){return null}
+}
+const isEnc=f=>{try{return JSON.parse(f.text).format==='household-budget-encrypted'}catch(e){return false}};
 async function boot(){
   if(!window.crypto||!crypto.subtle){lockView('<h2>Household budget</h2><p class="sub">This page needs to be opened over https, for example from GitHub Pages.</p>');return}
-  if(!REPO.owner||!REPO.repo){setupForm();return}
   lockView('<h2>Household budget</h2><p class="sub">Loading…</p>');
-  await locate();
-  try{REMOTE=await ghGet();
+  REMOTE=null;
+  if(REPO.owner&&REPO.repo){
+    await locate();
+    REMOTE=await ghGet().catch(()=>null);
     if(!REMOTE){const old={branch:'main',path:'budget.json'};
-      if(old.branch!==REPO.branch||old.path!==REPO.path){const f=await ghGet(old).catch(()=>null);
-        if(f&&String(f.text).includes('household-budget-encrypted')){REMOTE={...f,moved:true}}}}
-  }catch(e){REMOTE=null;lockView(`<h2>Household budget</h2><p class="sub">Couldn't reach GitHub. Check your connection and reload.</p>`);return}
-  if(REMOTE){let o;try{o=JSON.parse(REMOTE.text)}catch(e){o=null}
-    if(o&&o.format==='household-budget-encrypted'){loginForm();return}
-    try{START=parse(o)}catch(e){START=null}}
+      if(old.branch!==REPO.branch||old.path!==REPO.path){const f=await ghGet(old).catch(()=>null);if(f&&isEnc(f))REMOTE={...f,moved:true}}}
+  }
+  if(!REMOTE||!isEnc(REMOTE)){const pc=await pagesCopy();if(pc&&(isEnc(pc)||!REMOTE))REMOTE=pc}
+  if(REMOTE&&isEnc(REMOTE)){loginForm();return}
+  if(REMOTE){try{START=parse(REMOTE.text)}catch(e){START=null}}
   setupForm();
 }
 async function doLogin(){
-  const u=$('#l_user').value,pw=$('#l_pass').value,btn=$('#lf button');btn.disabled=true;btn.textContent='Signing in…';
+  if($('#r_owner')){readRepo();if(!REPO.owner||!REPO.repo){loginForm('Enter your GitHub user and repository name.');return}}
+  const u=$('#l_user').value,pw=$('#l_pass').value,btn=$('#lf button.wide');btn.disabled=true;btn.textContent='Signing in…';
   try{const o=JSON.parse(REMOTE.text);const k=await derive(u,pw,o.salt);
     let tok;try{tok=await unseal(k,o.token)}catch(e){loginForm('Wrong username or password');return}
     KEY=k;TOKEN=tok;SALT=o.salt;USER=u.trim();
-    if(!REMOTE.moved){try{const f=await ghGet();if(f)REMOTE=f}catch(e){}}
-    const moved=REMOTE.moved;await loadRemote(REMOTE);REMOTE=null;
-    if(moved){SHA=null;writeNow(null).then(()=>toast('Moved budget.json next to the page')).catch(()=>{})}$('#login').classList.remove('on');$('#lbody').innerHTML='';setSync('Saved',true);render();
+    if(o.repo&&o.repo.owner&&!REMOTE.moved){Object.assign(REPO,o.repo);LOCATED=true}
+    else if(!LOCATED){await locate()}
+    const moved=REMOTE.moved;
+    if(!moved){const f=await ghGet().catch(()=>null);if(f)REMOTE=f}
+    await loadRemote(REMOTE);REMOTE=null;
+    if(moved||!SHA){SHA=null;const f=await ghGet().catch(()=>null);if(f)SHA=f.sha;writeNow(SHA).then(()=>{if(moved)toast('Moved budget.json next to the page')}).catch(()=>{})}
+    $('#login').classList.remove('on');$('#lbody').innerHTML='';setSync('Saved',true);render();
   }catch(e){loginForm('Could not open the budget file')}
 }
 async function doSetup(){
-  readRepo();if(REPO.owner&&REPO.repo)await locate();
-  const u=$('#s_user').value,pw=$('#s_pass').value,tok=$('#s_tok').value.trim(),btn=$('#sf button.wide');
+  const tok=$('#s_tok').value.trim();
+  const typed={branch:$('#r_branch').value.trim(),path:$('#r_path').value.trim()};
+  readRepo();
+  const u=$('#s_user').value,pw=$('#s_pass').value,btn=$('#sf button.wide');
+  if(!REPO.owner||!REPO.repo){setupForm('Enter your GitHub user and repository name.');return}
   btn.disabled=true;btn.textContent='Encrypting…';
   try{
+    TOKEN=tok;REPO.branch=typed.branch;REPO.path=typed.path;LOCATED=false;await locate();
     const fi=$('#s_file');if(fi&&fi.files[0])START=parse(await fi.files[0].text());
-    let cur=null;try{cur=await ghGet()}catch(e){}
-    if(cur){let o=null;try{o=JSON.parse(cur.text)}catch(e){}
-      if(o&&o.format==='household-budget-encrypted')throw new Error('exists');
-      if(!START){try{START=parse(o)}catch(e){}}}
+    const cur=await ghGet().catch(e=>{if(String(e.message).includes('401')||String(e.message).includes('403'))throw new Error('auth');return null});
+    if(cur&&isEnc(cur))throw new Error('exists');
+    if(cur&&!START){try{START=parse(cur.text)}catch(e){}}
     if(START)S=START;
-    SALT=b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await derive(u,pw,SALT);TOKEN=tok;USER=u.trim();
+    SALT=b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await derive(u,pw,SALT);USER=u.trim();
     await writeNow(cur?cur.sha:null);
     $('#login').classList.remove('on');$('#lbody').innerHTML='';render();toast('Budget created and encrypted');
-  }catch(e){KEY=null;setupForm(e.message==='auth'?'GitHub rejected the access key. Check that it can read and write Contents on this repository.':e.message==='bad'?'That starting file is not a budget file.':e.message==='exists'?'This repository already has an encrypted budget. Reload the page to sign in.':'Could not save to GitHub ('+e.message+'). Check the repository and access key.')}
+  }catch(e){KEY=null;TOKEN='';setupForm(e.message==='auth'?'GitHub rejected the access key. Check that it can read and write Contents on this repository.':e.message==='bad'?'That starting file is not a budget file.':e.message==='exists'?'This repository already has an encrypted budget. Reload the page to sign in.':e.message==='notfound'?'GitHub could not find that repository or branch with this key.':'Could not save to GitHub ('+e.message+'). Check the repository and access key.')}
 }
 
 /* ---------- events ---------- */
