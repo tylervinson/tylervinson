@@ -359,6 +359,7 @@
   <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem;">
     <button id="btnTabPCP" class="tab-btn" onclick="window.switchTab('pcp')" style="padding: 1rem; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); border-bottom: 2px solid var(--text); transition: all 0.3s ease;">PCP Search Data</button>
     <button id="btnTabHub" class="tab-btn" onclick="window.switchTab('hub')" style="padding: 1rem; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.3s ease;">Work Requirements HUB</button>
+    <button id="btnTabCRG" class="tab-btn" onclick="window.switchTab('crg')" style="padding: 1rem; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.3s ease;">Community Resource Guide</button>
   </div>
 
   <!-- Drop zone -->
@@ -823,23 +824,36 @@ window.switchTab = function(tab) {
   const tabDesc = document.getElementById('tabDescription');
   const btnPCP = document.getElementById('btnTabPCP');
   const btnHub = document.getElementById('btnTabHub');
+  const btnCRG = document.getElementById('btnTabCRG');
+  const allBtns = [btnPCP, btnHub, btnCRG];
+
+  function activate(activeBtn) {
+    allBtns.forEach(b => {
+      if (b === activeBtn) {
+        b.style.color = 'var(--text)';
+        b.style.borderBottomColor = 'var(--text)';
+      } else {
+        b.style.color = 'var(--muted)';
+        b.style.borderBottomColor = 'transparent';
+      }
+    });
+  }
 
   if (tab === 'pcp') {
     tabTitle.textContent = 'PCP Search Data';
     tabDesc.textContent = 'Drop any PCP Excel file to instantly convert it to widget-ready JSON. Runs entirely in your browser — no upload, no server.';
-    btnPCP.style.color = 'var(--text)';
-    btnPCP.style.borderBottomColor = 'var(--text)';
-    btnHub.style.color = 'var(--muted)';
-    btnHub.style.borderBottomColor = 'transparent';
+    activate(btnPCP);
     outputFilename = 'pcp-data.json';
   } else if (tab === 'hub') {
     tabTitle.textContent = 'Work Requirements HUB Resources';
     tabDesc.textContent = 'Drop any Work Requirements HUB Excel file to instantly convert it to widget-ready JSON. Runs entirely in your browser — no upload, no server.';
-    btnHub.style.color = 'var(--text)';
-    btnHub.style.borderBottomColor = 'var(--text)';
-    btnPCP.style.color = 'var(--muted)';
-    btnPCP.style.borderBottomColor = 'transparent';
+    activate(btnHub);
     outputFilename = 'medicaid-work-requirements.txt';
+  } else if (tab === 'crg') {
+    tabTitle.textContent = 'Community Resource Guide';
+    tabDesc.textContent = 'Drop the Community Resource Guide Excel file to instantly convert it to widget-ready JSON. Runs entirely in your browser — no upload, no server.';
+    activate(btnCRG);
+    outputFilename = 'community-resource-guide.txt';
   }
 
   // Reset form
@@ -860,6 +874,8 @@ const originalProcessFile = processFile;
 processFile = function(file) {
   if (window.currentTab === 'hub') {
     processHubFile(file);
+  } else if (window.currentTab === 'crg') {
+    processCRGFile(file);
   } else {
     originalProcessFile(file);
   }
@@ -1012,6 +1028,138 @@ function processHubFile(file) {
       }
       
       setStatus(`Ready to download — ${allData.length} records from ${uniqueSheets.length} sheet(s) converted successfully`, 'success');
+
+    } catch (err) {
+      setStatus('Failed to parse file. Make sure it\'s a valid .xlsx or .xls file.', 'error');
+      log(`Error: ${err.message}`, 'error');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── Community Resource Guide helpers ────────────────────────────────────────
+// Source columns: Agency Name, Counties Served, Service Type, Phone Number, URL, Button
+function crgCleanCounty(s) {
+  if (!s) return '';
+  return String(s).split(/,| and /)
+    .map(p => p.trim())
+    .filter(p => p && !/^counties?$/i.test(p))
+    .join(', ');
+}
+
+function crgIsValidUrl(u) {
+  if (!u) return false;
+  const lower = String(u).trim().toLowerCase();
+  return lower.indexOf('http') === 0 || lower.indexOf('www') === 0;
+}
+
+function crgNormUrl(u) {
+  u = String(u).trim();
+  return u.toLowerCase().indexOf('www') === 0 ? 'https://' + u : u;
+}
+
+function processCRGFile(file) {
+  log(`Loading: ${file.name}`, 'info');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      log(`Sheet: "${sheetName}"`, 'info');
+
+      const sheet = workbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+      if (rows.length === 0) {
+        setStatus('The spreadsheet appears to be empty.', 'error');
+        log('No rows found.', 'error');
+        return;
+      }
+
+      const sourceColumns = Object.keys(rows[0]);
+      log(`Found ${rows.length} rows, ${sourceColumns.length} columns`, 'ok');
+
+      const records = rows
+        .filter(r => r['Agency Name'])
+        .map(r => {
+          // Prefer the "Button" link; fall back to "URL" if Button isn't a valid link.
+          let website = '';
+          if (crgIsValidUrl(r['Button'])) website = crgNormUrl(r['Button']);
+          else if (crgIsValidUrl(r['URL'])) website = crgNormUrl(r['URL']);
+
+          return {
+            Name:    String(r['Agency Name'] || '').trim(),
+            County:  crgCleanCounty(r['Counties Served']),
+            Phone:   r['Phone Number'] != null ? String(r['Phone Number']).trim() : '',
+            Website: website,
+            _sheet:  r['Service Type'] ? String(r['Service Type']).trim() : 'Other',
+            _category: r['Service Type'] ? String(r['Service Type']).trim() : 'Other'
+          };
+        });
+
+      if (records.length === 0) {
+        setStatus('No records with an Agency Name were found.', 'error');
+        log('No valid records found.', 'error');
+        return;
+      }
+
+      log(`Conversion complete — ${records.length} records`, 'ok');
+
+      convertedJSON = records;
+      outputFilename = 'community-resource-guide.txt';
+
+      // Stats
+      const jsonStr = JSON.stringify(records);
+      const sizeKB = (new Blob([jsonStr]).size / 1024).toFixed(1);
+      document.getElementById('statRows').textContent = records.length.toLocaleString();
+      const uniqueCats = [...new Set(records.map(r => r._sheet))];
+      document.getElementById('statCols').textContent = sourceColumns.length;
+      document.getElementById('statMapped').textContent = uniqueCats.length + ' categories';
+      document.getElementById('statSize').textContent = sizeKB + ' KB';
+      statsRow.style.display = 'flex';
+
+      // Preview — first 5 records
+      previewTable.innerHTML = '';
+      const cols = ['Name', 'County', 'Phone', 'Website', '_sheet'];
+      const colgroup = document.createElement('colgroup');
+      cols.forEach(() => {
+        const col = document.createElement('col');
+        col.style.width = '150px';
+        colgroup.appendChild(col);
+      });
+      previewTable.appendChild(colgroup);
+
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      cols.forEach(c => {
+        const th = document.createElement('th');
+        th.textContent = c === '_sheet' ? 'Category' : c;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      previewTable.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      records.slice(0, 5).forEach(rec => {
+        const tr = document.createElement('tr');
+        cols.forEach(c => {
+          const td = document.createElement('td');
+          td.textContent = rec[c] || '';
+          td.title = rec[c] || '';
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      previewTable.appendChild(tbody);
+      previewPanel.classList.add('show');
+
+      // Actions
+      actionsRow.style.display = 'flex';
+      downloadBtn.disabled = false;
+
+      setStatus(`Ready to download — ${records.length} records across ${uniqueCats.length} categories converted successfully`, 'success');
 
     } catch (err) {
       setStatus('Failed to parse file. Make sure it\'s a valid .xlsx or .xls file.', 'error');
