@@ -1,0 +1,312 @@
+{
+  "v": 1,
+  "savedAt": 0,
+  "income": [
+    {
+      "id": "i1",
+      "name": "Tyler salary",
+      "amt": 2361,
+      "freq": "biweekly",
+      "start": "2026-12-09",
+      "on": true,
+      "who": "Tyler"
+    },
+    {
+      "id": "i2",
+      "name": "Morgan CoT",
+      "amt": 632,
+      "freq": "biweekly",
+      "start": "2026-12-02",
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "i3",
+      "name": "Morgan BBW",
+      "amt": 260,
+      "freq": "biweekly",
+      "start": "2026-12-09",
+      "on": true,
+      "who": "Morgan",
+      "notes": "Amount varies, edit each check"
+    },
+    {
+      "id": "i4",
+      "name": "Child support",
+      "amt": 350,
+      "freq": "monthly",
+      "start": "2026-12-01",
+      "on": false,
+      "who": "",
+      "notes": "Off until timing is reliable"
+    }
+  ],
+  "bills": [
+    {
+      "id": "b1",
+      "name": "Rent",
+      "payee": "Flex",
+      "cat": "Housing",
+      "amt": 1800,
+      "freq": "monthly",
+      "start": "2026-12-01",
+      "auto": false,
+      "on": true,
+      "notes": "Flex splits: $1,000 then $800"
+    },
+    {
+      "id": "b2",
+      "name": "Electric",
+      "payee": "APS",
+      "cat": "Utilities",
+      "amt": 272.38,
+      "freq": "monthly",
+      "start": "2026-12-23",
+      "auto": false,
+      "on": true
+    },
+    {
+      "id": "b3",
+      "name": "Water",
+      "payee": "City of Tempe",
+      "cat": "Utilities",
+      "amt": 165,
+      "freq": "monthly",
+      "start": "2026-12-28",
+      "auto": false,
+      "on": true
+    },
+    {
+      "id": "b4",
+      "name": "Natural gas",
+      "payee": "SW Gas",
+      "cat": "Utilities",
+      "amt": 31.03,
+      "freq": "monthly",
+      "start": "2026-12-30",
+      "auto": true,
+      "on": true
+    },
+    {
+      "id": "b5",
+      "name": "Internet",
+      "payee": "Cox",
+      "cat": "Utilities",
+      "amt": 78,
+      "freq": "monthly",
+      "start": "2026-12-23",
+      "auto": false,
+      "on": true,
+      "notes": "January sheet showed $180, confirm"
+    },
+    {
+      "id": "b6",
+      "name": "Phone",
+      "payee": "Cricket",
+      "cat": "Utilities",
+      "amt": 110,
+      "freq": "monthly",
+      "start": "2026-12-16",
+      "auto": true,
+      "on": true
+    },
+    {
+      "id": "b7",
+      "name": "Car insurance",
+      "payee": "Progressive",
+      "cat": "Insurance",
+      "amt": 239,
+      "freq": "monthly",
+      "start": "2026-12-22",
+      "auto": true,
+      "on": true
+    },
+    {
+      "id": "b8",
+      "name": "Renter's insurance",
+      "payee": "Progressive",
+      "cat": "Insurance",
+      "amt": 48,
+      "freq": "monthly",
+      "start": "2026-12-22",
+      "auto": true,
+      "on": true,
+      "notes": "Due date not on sheet, check"
+    },
+    {
+      "id": "b9",
+      "name": "KidZone",
+      "payee": "City of Tempe",
+      "cat": "Childcare",
+      "amt": 151,
+      "freq": "monthly",
+      "start": "2026-12-10",
+      "auto": false,
+      "on": true
+    },
+    {
+      "id": "b10",
+      "name": "EveryPlate",
+      "payee": "EveryPlate",
+      "cat": "Groceries",
+      "amt": 84,
+      "freq": "weekly",
+      "start": "2026-12-04",
+      "auto": false,
+      "on": true
+    },
+    {
+      "id": "b11",
+      "name": "Amazon Prime",
+      "payee": "Amazon",
+      "cat": "Subscriptions",
+      "amt": 16.2,
+      "freq": "monthly",
+      "start": "2026-12-12",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b12",
+      "name": "Disney+",
+      "payee": "Disney",
+      "cat": "Subscriptions",
+      "amt": 5,
+      "freq": "monthly",
+      "start": "2026-12-22",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b13",
+      "name": "Netflix",
+      "payee": "Netflix",
+      "cat": "Subscriptions",
+      "amt": 16,
+      "freq": "monthly",
+      "start": "2026-12-15",
+      "auto": true,
+      "on": true,
+      "who": "Morgan",
+      "notes": "Due date not on sheet, check"
+    },
+    {
+      "id": "b14",
+      "name": "Zip installment",
+      "payee": "Zip",
+      "cat": "Pay later",
+      "amt": 45.34,
+      "freq": "once",
+      "start": "2026-12-18",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b15",
+      "name": "Zip installment",
+      "payee": "Zip",
+      "cat": "Pay later",
+      "amt": 199.61,
+      "freq": "once",
+      "start": "2026-12-26",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b16",
+      "name": "Klarna installment",
+      "payee": "Klarna",
+      "cat": "Pay later",
+      "amt": 77.69,
+      "freq": "once",
+      "start": "2026-12-16",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b17",
+      "name": "Klarna installment",
+      "payee": "Klarna",
+      "cat": "Pay later",
+      "amt": 128.17,
+      "freq": "once",
+      "start": "2026-12-23",
+      "auto": true,
+      "on": true,
+      "who": "Morgan"
+    },
+    {
+      "id": "b18",
+      "name": "Zip, January total",
+      "payee": "Zip",
+      "cat": "Pay later",
+      "amt": 745.64,
+      "freq": "once",
+      "start": "2027-01-02",
+      "auto": true,
+      "on": true,
+      "who": "Morgan",
+      "notes": "Split into individual installments with real dates"
+    },
+    {
+      "id": "b19",
+      "name": "Klarna, January total",
+      "payee": "Klarna",
+      "cat": "Pay later",
+      "amt": 341.52,
+      "freq": "once",
+      "start": "2027-01-02",
+      "auto": true,
+      "on": true,
+      "who": "Morgan",
+      "notes": "Split into individual installments with real dates"
+    }
+  ],
+  "occ": {
+    "b1|2026-12-01": {
+      "st": "paid"
+    },
+    "b9|2026-12-10": {
+      "st": "bnpl"
+    },
+    "b10|2026-12-04": {
+      "st": "paid",
+      "amt": 89.24
+    },
+    "b10|2026-12-11": {
+      "st": "paid"
+    },
+    "b11|2026-12-12": {
+      "st": "paid"
+    },
+    "i1|2026-12-09": {
+      "st": "got",
+      "amt": 2360.68
+    },
+    "i2|2026-12-02": {
+      "st": "got",
+      "amt": 614
+    },
+    "i3|2026-12-09": {
+      "st": "got",
+      "amt": 460
+    }
+  },
+  "budgets": {
+    "Groceries": 600,
+    "Fuel": 320,
+    "Kids' lunch": 120,
+    "Health": 350,
+    "Household": 100,
+    "Eating out": 0,
+    "Fun": 0,
+    "Other": 0,
+    "Savings": 100
+  },
+  "tx": []
+}
