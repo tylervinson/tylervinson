@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title tumbler</title>
+<meta name="claude:search" content="A slot-machine style spinner that builds job titles from a small set of keywords such as Senior, Lead, UX, UI, Front End, Engineer and Developer. Each spin picks a title structure, with dashes, commas, parentheses or stacked nouns, fills it with the words and shows a detailed read of how it is likely to be perceived: meters, how engineers, designers, leadership, HR and recruiters see it, expected duties, strengths, risks and nearby alternatives. Reels can be locked, lens words can be mixed in, always used or left out, past spins are kept in a history list, and every unique combination can be browsed and filtered. Dark, minimal interface.">
+<link id="favicon" rel="icon" type="image/png">
+<style>
+:root{color-scheme:dark;--bg:#141414;--card:#1c1c1c;--inset:#202020;--line:rgba(255,255,255,0.08);--ink:#f2f2f2;--dim:rgba(255,255,255,0.55);--faint:rgba(255,255,255,0.35);--amber:#FFBE5F;--amberline:rgba(255,190,95,0.35);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1520px;margin:0 auto;padding:2rem 1rem 3rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2rem;margin-top:1rem}
+h1,h2{font-weight:300;margin:0;line-height:1.1}
+h2{font-size:1rem;color:var(--dim);margin-bottom:1rem}
+button{font:inherit;color:inherit;cursor:pointer;transition:all .3s ease}
+button:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+@media(max-width:600px){section{padding:1rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<main>
+<style>
+header{padding:0}
+header h1{font-size:clamp(32px,6vw,44px)}
+header p{color:var(--dim);margin:.5rem 0 0;font-weight:300}
+#out{font-size:clamp(22px,5vw,32px);font-weight:300;line-height:1.2;min-height:2.4em}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1rem}
+.pill{border-radius:20px;padding:.25rem .8rem;font-size:.85rem;border:1px solid var(--line);color:var(--dim)}
+.pill.on{border-color:var(--amberline);color:var(--amber)}
+#summary{color:var(--dim);font-weight:300;font-size:1.05rem;line-height:1.6;margin:1rem 0 0;max-width:80ch}
+</style>
+<header>
+<h1>Title tumbler</h1>
+<p>Spin the structure and the words to build a title, then see how it's likely to come across. Tap a reel to lock it.</p>
+</header>
+
+<section aria-live="polite">
+<h2>Current title</h2>
+<div id="out"></div>
+<div class="row"><span id="verdict" class="pill on"></span></div>
+<p id="summary"></p>
+</section>
+
+<style>
+.reel{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 44px;gap:.75rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.reel:last-of-type{border-bottom:0}
+.lab{color:var(--faint);font-size:.85rem;font-weight:300}
+.win{height:44px;overflow:hidden;background:var(--inset);border:1px solid transparent;border-radius:8px;position:relative}
+.win:hover{border-color:var(--line)}
+.strip{list-style:none;margin:0;padding:0;will-change:transform}
+.strip li{height:44px;line-height:44px;padding:0 1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.strip li.none{color:var(--faint);font-weight:300}
+.lock{width:44px;height:44px;border-radius:8px;background:transparent;border:1px solid var(--line);display:grid;place-items:center;color:var(--faint)}
+.lock[aria-pressed=true]{border-color:var(--amberline);color:var(--amber)}
+.reel.locked .win{border-color:var(--amberline)}
+#spin{width:100%;margin-top:1.25rem;height:52px;border-radius:8px;background:transparent;border:1px solid var(--amberline);color:var(--amber);font-size:1.05rem;font-weight:500;letter-spacing:.01em}
+#spin:hover{background:rgba(255,190,95,0.06)}
+#spin:disabled{opacity:.5;cursor:default}
+.hint{color:var(--faint);font-size:.8rem;text-align:center;margin-top:.6rem;font-weight:300}
+</style>
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+.seg .lab{margin-right:.25rem}
+.chip{height:36px;padding:0 1rem;border-radius:20px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:.9rem;font-weight:300}
+.chip:hover{border-color:rgba(255,255,255,0.16)}
+.chip[aria-pressed=true]{border-color:var(--amberline);color:var(--amber)}
+.reel.muted .win{opacity:.35}
+.strip li.pat{font-size:.9rem;color:var(--dim)}
+@media(max-width:600px){.reel{grid-template-columns:minmax(0,1fr) 44px;row-gap:.35rem}.reel .lab{grid-column:1/-1}}
+</style>
+<section>
+<h2>Reels</h2>
+<div class="seg" id="modes"><span class="lab">Lens words</span></div>
+<div id="reels"></div>
+<button id="spin">Spin</button>
+<div class="hint">Space bar spins on a keyboard</div>
+</section>
+
+<style>
+.meter{margin-bottom:.9rem}
+.meter .top{display:flex;justify-content:space-between;font-size:.9rem;font-weight:300;color:var(--dim)}
+.meter .top b{font-weight:500;color:var(--ink)}
+.bar{height:6px;background:var(--inset);border-radius:20px;margin-top:.35rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--dim);border-radius:20px;transition:width .6s var(--ease)}
+#notes{margin:1.25rem 0 0;padding:0;list-style:none}
+#notes li{padding:.6rem 0;border-top:1px solid var(--line);font-weight:300;color:var(--dim);font-size:.95rem}
+#notes li b{color:var(--ink);font-weight:500}
+</style>
+<section>
+<h2>How it reads</h2>
+<div id="meters"></div>
+<h3>How different people read it</h3>
+<ul id="aud" class="dl"></ul>
+<h3>What people will expect day to day</h3>
+<ul id="exp" class="bl"></ul>
+<div class="two">
+<div><h3>Strengths</h3><ul id="pros" class="bl"></ul></div>
+<div><h3>Risks</h3><ul id="cons" class="bl"></ul></div>
+</div>
+<h3>Word by word</h3>
+<ul id="notes"></ul>
+<h3>Nearby alternatives</h3>
+<ul id="alts"></ul>
+</section>
+<style>
+h3{font-size:.85rem;font-weight:500;color:var(--faint);margin:1.75rem 0 .5rem}
+.dl,.bl{list-style:none;margin:0;padding:0}
+.dl li{padding:.6rem 0;border-top:1px solid var(--line);font-weight:300;color:var(--dim);font-size:.95rem}
+.dl li b{display:block;color:var(--ink);font-weight:500;margin-bottom:.15rem}
+.bl li{position:relative;padding:.35rem 0 .35rem 1rem;font-weight:300;color:var(--dim);font-size:.95rem}
+.bl li::before{content:'';position:absolute;left:0;top:.95rem;width:5px;height:5px;border-radius:50%;background:var(--faint)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 2rem}
+#alts{list-style:none;margin:0;padding:0}
+#alts li{padding:.7rem .75rem;border-radius:8px;cursor:pointer;transition:background .3s ease;border:1px solid var(--line);margin-bottom:.5rem}
+#alts li:hover{background:var(--inset)}
+#alts li span{display:block;color:var(--faint);font-size:.8rem;font-weight:300;margin-top:.15rem}
+</style>
+
+<style>
+#hist{list-style:none;margin:0;padding:0}
+#hist li{padding:.6rem .75rem;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;font-weight:300;transition:background .3s ease}
+#hist li:hover{background:var(--inset)}
+#hist li.cur{color:var(--amber)}
+#hist li span{color:var(--faint);font-size:.8rem;white-space:nowrap}
+#hist .empty{color:var(--faint);cursor:default}
+</style>
+<section>
+<h2>Recent spins</h2>
+<ul id="hist"></ul>
+</section>
+
+<style>
+#q{width:100%;height:44px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:0 1rem;transition:all .3s ease;outline:0}
+#q::placeholder{color:var(--faint)}
+#q:hover{border-color:var(--line)}
+#q:focus{border-color:var(--amberline);background:rgba(255,255,255,0.03)}
+#vf{margin:1rem 0 .5rem}
+#count{color:var(--faint);font-size:.85rem;font-weight:300;margin-bottom:.5rem}
+#more{width:100%;height:44px;margin-top:.75rem;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:300}
+#more:hover{border-color:rgba(255,255,255,0.16);color:var(--ink)}
+</style>
+<section>
+<h2>Every combination</h2>
+<input id="q" type="search" placeholder="Filter, e.g. developer, no UX, lead" autocomplete="off">
+<div class="seg" id="vf"></div>
+<div id="count"></div>
+<ul id="hist2" class="list"></ul>
+<button id="more">Show more</button>
+</section>
+<style>#hist2{list-style:none;margin:0;padding:0}#hist2 li{padding:.6rem .75rem;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;font-weight:300;transition:background .3s ease}#hist2 li:hover{background:var(--inset)}#hist2 li.cur{color:var(--amber)}#hist2 li span{color:var(--faint);font-size:.8rem;white-space:nowrap}</style>
+</main>
+
+<script>
+(function () {
+  var BLINK_MS = 600;        // time each state is held
+  var ON_COLOR = '#FFBE5F';
+  var OFF_COLOR = '#000000';
+
+  var link = document.getElementById('favicon');
+  var c = document.createElement('canvas');
+  c.width = c.height = 32;
+  var ctx = c.getContext('2d');
+
+  // Two frames, encoded once. Blinking is just a string swap after this.
+  function render(color) {
+    ctx.clearRect(0, 0, 32, 32);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(16, 16, 11, 0, Math.PI * 2);
+    ctx.fill();
+    return c.toDataURL('image/png');
+  }
+
+  var frames = [render(ON_COLOR), render(OFF_COLOR)];
+  var on = true;
+
+  link.href = frames[0];
+  setInterval(function () {
+    on = !on;
+    link.href = on ? frames[0] : frames[1];
+  }, BLINK_MS);
+})();
+
+</script>
+
+<script>
+{
+const REELS=[
+  {k:'pat',label:'Structure'},
+  {k:'S',label:'Level',opts:['Senior','Lead','']},
+  {k:'X',label:'Lens',opts:['UX','UI','Design','']},
+  {k:'D',label:'Discipline',opts:['Front End','Front End Web','Web']},
+  {k:'P',label:'Person',opts:['Engineer','Developer']},
+  {k:'N',label:'Position',opts:['Lead','Architect']}
+];
+const PATS=[
+  {t:'{S} {X} {D} {P}',lens:'front',head:'P',sep:'none',note:'Classic stack: modifiers in front, the person noun last. Reads as an engineer with a lens.'},
+  {t:'{S} {D} {X} {P}',lens:'core',head:'P',sep:'none',note:'The lens sits right next to the noun, so the identity drifts toward the lens team.'},
+  {t:'{S} {D} {P}, {X}',lens:'tail',head:'P',sep:'comma',note:'The comma turns the lens into an org placement. Easiest for HR systems and LinkedIn.'},
+  {t:'{S} {X} {P} ({D})',lens:'core',head:'P',sep:'paren',note:'The parenthetical makes the discipline a footnote, so the lens becomes the identity.'},
+  {t:'{S} {D} {P} ({X})',lens:'tail',head:'P',sep:'paren',note:'Lens in parentheses: engineering first, with the lens as a quiet qualifier.'},
+  {t:'{S} {X} {P} – {D}',lens:'core',head:'P',sep:'dash',note:'The dash reads like an HR job code: identity on the left, specialization on the right.'},
+  {t:'{X} {P} – {D} {N}',lens:'core',head:'P',sep:'dash',nTail:true,note:'Two-part title: a person on the left, a position on the right. Says they lead whatever follows the dash.'},
+  {t:'{D} {P} – {X} {N}',lens:'tail',head:'P',sep:'dash',nTail:true,note:'Engineering identity first, then a leadership role inside the lens group.'},
+  {t:'{X} {N} – {D}',lens:'core',head:'N',sep:'dash',note:'No person noun at all. It is purely a position, scoped by the dash.'},
+  {t:'{D} {N}, {X}',lens:'tail',head:'N',sep:'comma',note:'Position first, org placement after the comma. Sounds like org-chart authority.'},
+  {t:'{S} {X} {D} {N}',lens:'front',head:'N',sep:'none',note:'Ends on a position noun, so it reads as a role they hold, not just expertise.'},
+  {t:'{X} {D} {P} {N}',lens:'front',head:'N',sep:'none',stacked:true,note:'Stacked nouns (Developer Lead) read like a team-lead rung on an HR ladder.'},
+  {t:'{D} {P} {N} – {X}',lens:'tail',head:'N',sep:'dash',stacked:true,note:'A ladder role with the specialty tacked on after the dash, like Web Developer Lead – Front End.'},
+  {t:'{S} {P}, {D}',lens:null,head:'P',sep:'comma',note:'Generic noun up front, specialty after the comma. Reads like a big-company job code.'}
+];
+const NAMES={S:'Level',X:'Lens',D:'Disc',P:'Person',N:'Position'};
+REELS[0].opts=PATS.map((_,i)=>i);
+const patLabel=i=>PATS[i].t.replace(/\{(\w)\}/g,(_,k)=>NAMES[k]);
+const uses=(i,k)=>PATS[i].t.includes('{'+k+'}');
+const H=44;
+const lockIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+let state={cur:{pat:0,S:'',X:'UX',D:'Front End',P:'Developer',N:'Lead'},locks:{},hist:[],mode:'Mix'};
+let spinning=false;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=n=>Math.max(4,Math.min(98,Math.round(n)));
+
+function eff(t){
+  const p=PATS[t.pat];
+  let S=uses(t.pat,'S')?t.S:'';
+  let N=uses(t.pat,'N')?t.N:'';
+  if(p.stacked&&N==='Architect')N='Lead';
+  const dropped=!!S&&S===N; if(dropped)S='';
+  return {p,S,X:uses(t.pat,'X')?t.X:'',D:t.D,P:uses(t.pat,'P')?t.P:'',N,dropped};
+}
+function awkward(t){const e=eff(t);return !e.X&&([6,7,8].includes(t.pat)||([3,5,13].includes(t.pat)&&!e.S))}
+function compose(t){
+  const e=eff(t);
+  let s=e.p.t.replace(/\{(\w)\}/g,(_,k)=>e[k]||'');
+  s=s.replace(/\(\s*\)/g,'').replace(/\s+/g,' ').replace(/\s+,/g,',').replace(/,\s*$/,'').replace(/^\s*–\s*/,'').replace(/\s*–\s*$/,'').trim();
+  return s;
+}
+
+function read(t){
+  const e=eff(t),p=e.p,X=e.X,pos=X?p.lens:null,hasN=!!e.N,lvl=e.S;
+  const words=compose(t).split(/\s+/).filter(w=>w!=='–').length;
+  let eng=(p.head==='P'?{Engineer:80,Developer:66}[e.P]:{Lead:58,Architect:84}[e.N]+(e.P==='Engineer'?6:0))
+    +(p.nTail?-4:0)+{'Front End':0,'Front End Web':-6,'Web':-12}[e.D]
+    +{UX:-4,UI:0,Design:-8,'':6}[X]+(pos?{front:0,core:-22,tail:6}[pos]:0)+(p.stacked?-4:0);
+  let des=X?{UX:58,UI:46,Design:72}[X]+{front:0,core:18,tail:-14}[pos]:8;
+  if(e.D==='Web')des+=4;
+  let lead={'':22,Senior:42,Lead:66}[lvl]
+    +(hasN?(e.N==='Lead'?22:12):0)+(p.nTail?-4:0)+(e.dropped?14:0);
+  let clr=82+{UX:-4,UI:0,Design:-12,'':6}[X]
+    +{none:0,comma:4,paren:-12,dash:-8}[p.sep]+(pos==='core'?-10:0)
+    +{'Front End':0,'Front End Web':-10,'Web':-4}[e.D]+(e.N==='Architect'?-6:0)
+    +(p.stacked?-8:0)+(words>5?-6:0);
+  eng=clamp(eng);des=clamp(des);lead=clamp(lead);clr=clamp(clr);
+
+  let v,vt;
+  if(des>=70){v='Leans back to design';vt='Readers may expect them to keep designing.'}
+  else if(e.N==='Architect'||lead>=85){v='Check the ladder';vt='Only safe if the org formally has this scope.'}
+  else if(!lvl&&!hasN&&des<25){v='Plain and neutral';vt='No level and no lens. Simple, but the design background is not visible.'}
+  else if(hasN||lvl==='Lead'){v='Lead only if it is real';vt='Fits if they set direction. Otherwise it can feel like posturing.'}
+  else if(!lvl&&!hasN&&eng>=60&&des>=25){v='Strong fit';vt='Clear engineering identity with the design background visible. Seniority is left to the level band.'}
+  else if(eng>=70&&des>=25){v='Strong fit';vt='Engineering identity with the design background still visible.'}
+  else if(des<25){v='Accurate but generic';vt='The design background drops out of the title.'}
+  else{v='Workable';vt='Reads fine, with a few trade-offs below.'}
+
+  const n=[['Structure',p.note]];
+  if(uses(t.pat,'S'))n.push(['Level',e.dropped?'Lead already appears as the position, so it shows up once.':{
+    '':'No seniority word. Many orgs keep titles plain and let the level band carry seniority.',
+    Senior:'Keeps the level intact without claiming formal authority.',
+    Lead:'Lead as an adjective signals expertise. Readers expect them to set technical direction.'}[t.S]]);
+  if(p.lens)n.push(['Lens',{UX:'UX suggests usability and interaction thinking, though the term varies a lot by company.',
+    UI:'UI ties to the visible interface and is the most common lens in engineering titles.',
+    Design:'Design is the strongest design signal and tends to invite design requests.',
+    '':'No lens, so the design background disappears from the title.'}[X]]);
+  n.push(['Discipline',{'Front End':'Front End is the standard term recruiters and engineers search for.',
+    'Front End Web':'Adding Web narrows scope to the browser and makes the title longer.',
+    'Web':'Web alone feels broader and a bit dated, closer to sites than applications.'}[e.D]]);
+  if(e.P)n.push(['Person',{Engineer:'Engineer reads rigorous and systems-minded.',
+    Developer:'Developer reads hands-on, and slightly less senior in many tech orgs.'}[e.P]]);
+  if(e.N)n.push(['Position',{Lead:'Lead as a noun is a position: people assume a team or area they own.',
+    Architect:'Architect implies system-level decisions and ownership of the structure.'}[e.N]]);
+  return {eng,des,lead,clr,v,vt,n};
+}
+
+const MODES=[['Mix','Mix'],['Always','Always use'],['Never','Never use']];
+const W={
+  pat:PATS.map(x=>x.t.includes('{N}')?0.45:3),
+  S:{'':80,Senior:15,Lead:5},
+  N:{Lead:70,Architect:30}
+};
+function wpick(r){
+  const w=Array.isArray(W[r.k])?W[r.k]:r.opts.map(o=>W[r.k]?.[o]??1);
+  let x=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<r.opts.length;i++){if((x-=w[i])<0)return r.opts[i]}
+  return r.opts[r.opts.length-1];
+}
+function pickFor(r){
+  if(r.k!=='X')return wpick(r);
+  const lenses=['UX','UI','Design'];
+  if(state.mode==='Never')return '';
+  if(state.mode==='Always')return pick(lenses);
+  return Math.random()<0.4?'':pick(lenses);
+}
+function buildModes(){
+  $('modes').insertAdjacentHTML('beforeend',MODES.map(m=>`<button class="chip" data-m="${m[0]}" aria-pressed="false">${m[1]}</button>`).join(''));
+  $('modes').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.m;syncModes();save()}));
+  syncModes();
+}
+function syncModes(){$('modes').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===state.mode))}
+
+function show(r,w){return r.k==='pat'?patLabel(w):(w||'(none)')}
+function li(r,w){return `<li class="${w===''?'none':''}${r.k==='pat'?' pat':''}">${esc(show(r,w))}</li>`}
+function buildReels(){
+  $('reels').innerHTML=REELS.map((r,i)=>`<div class="reel" id="r-${r.k}"><div class="lab">${r.label}</div><div class="win" data-i="${i}" role="button" tabindex="0" aria-label="Lock ${r.label}"><ul class="strip" id="s-${r.k}"></ul></div><button class="lock" data-i="${i}" aria-pressed="false" aria-label="Lock ${r.label}">${lockIcon}</button></div>`).join('');
+  REELS.forEach(r=>setStrip(r,[state.cur[r.k]]));
+  document.querySelectorAll('.win,.lock').forEach(el=>{
+    el.addEventListener('click',()=>toggleLock(+el.dataset.i));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();toggleLock(+el.dataset.i)}});
+  });
+  syncLocks();
+}
+function setStrip(r,words){const s=$('s-'+r.k);s.style.transition='none';s.style.transform='translateY(0)';s.innerHTML=words.map(w=>li(r,w)).join('')}
+function toggleLock(i){if(spinning)return;const k=REELS[i].k;state.locks[k]=!state.locks[k];syncLocks();save()}
+function syncLocks(){REELS.forEach(r=>{const on=!!state.locks[r.k];$('r-'+r.k).classList.toggle('locked',on);$('r-'+r.k).querySelector('.lock').setAttribute('aria-pressed',on)})}
+
+function spin(){
+  if(spinning)return;
+  const free=REELS.filter(r=>!state.locks[r.k]);
+  if(!free.length)return;
+  spinning=true;$('spin').disabled=true;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const next={...state.cur};
+  let tries=0;
+  do{free.forEach(r=>next[r.k]=pickFor(r));tries++}while((compose(next)===compose(state.cur)||awkward(next))&&tries<30);
+  let done=0;
+  free.forEach((r,i)=>{
+    const n=10+i*3,words=[state.cur[r.k]];
+    for(let j=0;j<n;j++)words.push(pick(r.opts));
+    words.push(next[r.k]);
+    setStrip(r,words);
+    const s=$('s-'+r.k);
+    void s.offsetHeight;
+    const dur=reduce?0:0.9+i*0.22;
+    s.style.transition=`transform ${dur}s cubic-bezier(.15,.75,.2,1)`;
+    s.style.transform=`translateY(-${(words.length-1)*H}px)`;
+    const fin=()=>{setStrip(r,[next[r.k]]);if(++done===free.length)finish(next)};
+    if(reduce)fin();else setTimeout(fin,dur*1000+40);
+  });
+}
+function finish(next){
+  state.cur=next;
+  const t=compose(next);
+  state.hist=[{...next}].concat(state.hist.filter(h=>compose(h)!==t)).slice(0,8);
+  spinning=false;$('spin').disabled=false;
+  render();save();
+}
+function load(t){if(spinning)return;state.cur={...t};REELS.forEach(r=>setStrip(r,[state.cur[r.k]]));render();save()}
+
+const ALL=(()=>{const seen=new Set(),out=[];
+  PATS.forEach((_,pat)=>{for(const S of REELS[1].opts)for(const X of REELS[2].opts)for(const D of REELS[3].opts)for(const P of REELS[4].opts)for(const N of REELS[5].opts){
+    const t={pat,S,X,D,P,N},s=compose(t);if(seen.has(s)||awkward(t))continue;seen.add(s);out.push(t)}});
+  return out})();
+let vf='All',shown=30;
+const VERDICTS=['All','Strong fit','Plain and neutral','Accurate but generic','Lead only if it is real','Leans back to design','Check the ladder','Workable'];
+function buildAll(){
+  $('vf').innerHTML=VERDICTS.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v===vf}">${v}</button>`).join('');
+  $('vf').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{vf=b.dataset.v;shown=30;$('vf').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderAll()}));
+  $('q').addEventListener('input',()=>{shown=30;renderAll()});
+  $('more').addEventListener('click',()=>{shown+=30;renderAll()});
+}
+function renderAll(){
+  let q=$('q').value.toLowerCase().trim(),noLens=false;
+  q=q.replace(/\bno (ux|lens)\b/g,()=>{noLens=true;return ''}).trim();
+  const words=q.split(/\s+/).filter(Boolean);
+  const cur=compose(state.cur);
+  const rows=ALL.map(t=>({t,s:compose(t),v:read(t).v})).filter(x=>
+    (vf==='All'||x.v===vf)&&(!noLens||!eff(x.t).X)&&words.every(w=>x.s.toLowerCase().includes(w)));
+  $('count').textContent=rows.length+' of '+ALL.length+' unique titles';
+  $('hist2').innerHTML=rows.slice(0,shown).map(x=>`<li data-s="${esc(x.s)}" class="${x.s===cur?'cur':''}">${esc(x.s)}<span>${esc(x.v)}</span></li>`).join('');
+  $('more').style.display=rows.length>shown?'':'none';
+  const map=new Map(rows.map(x=>[x.s,x.t]));
+  $('hist2').querySelectorAll('li').forEach(el=>el.addEventListener('click',()=>{load(map.get(el.dataset.s));scrollTo({top:0,behavior:'smooth'})}));
+}
+
+function render(){
+  const t=state.cur,r=read(t);
+  $('out').textContent=compose(t);
+  $('verdict').textContent=r.v;
+  REELS.slice(1).forEach(x=>$('r-'+x.k).classList.toggle('muted',!uses(t.pat,x.k)));
+  const M=[['Engineering identity',r.eng],['Design association',r.des],['Leadership signal',r.lead],['Clarity outside the team',r.clr]];
+  $('meters').innerHTML=M.map(m=>`<div class="meter"><div class="top"><span>${m[0]}</span><b>${m[1]}</b></div><div class="bar"><i style="width:${m[1]}%"></i></div></div>`).join('');
+  $('notes').innerHTML=r.n.map(x=>`<li><b>${esc(x[0])}.</b> ${esc(x[1])}</li>`).join('');
+  deep(t,r);
+  const cur=compose(t);
+  $('hist').innerHTML=state.hist.map((h,i)=>`<li data-i="${i}" class="${compose(h)===cur?'cur':''}">${esc(compose(h))}<span>${esc(read(h).v)}</span></li>`).join('');
+  $('hist').querySelectorAll('li[data-i]').forEach(el=>el.addEventListener('click',()=>load(state.hist[+el.dataset.i])));
+  renderAll();
+}
+
+function deep(t,r){
+  const e=eff(t),p=e.p,X=e.X,pos=X?p.lens:null,hasN=!!e.N,lvl=e.S,title=compose(t);
+  const words=title.split(/\s+/).filter(w=>w!=='–').length;
+  const dName={'Front End':'front end','Front End Web':'browser-based front end','Web':'web'}[e.D];
+
+  // at a glance
+  const ident=p.head==='P'?(e.P==='Engineer'?'an engineer':'a hands-on developer')
+    :(e.N==='Architect'?'a technical owner of the '+dName+' structure':'a position, the person in charge of '+dName+' work');
+  const lensP=r.des>=70?' who is still close to design':r.des>=40?' with a strong eye for the interface':r.des>=25?' with some design sensibility':'';
+  const auth=r.lead>=75?', and it claims clear authority':r.lead>=55?', with a noticeable leadership signal':r.lead>=35?', experienced without claiming authority':', with seniority left to the level band';
+  const sepP={none:'',comma:' The comma reads as org placement rather than identity.',paren:' The parentheses make one word a qualifier that often gets dropped.',dash:' The dash splits it into two parts, which reads like an internal job code.'}[p.sep];
+  const s2=sepP?sepP.trim():!X?'Nothing in it hints at the design background.':r.des>=70?'The lens is strong enough that people may still see them as a designer.':'The '+X+' lens keeps the design background visible without making it the job.';
+  const s3={'Strong fit':'A good match for a strong front end engineer with a design past.',
+    'Plain and neutral':'Safe and clear, but it leaves out what makes this person different.',
+    'Lead only if it is real':'Use it only if they actually set direction for others.',
+    'Leans back to design':'Better suited to a hybrid role than a clean move into engineering.',
+    'Check the ladder':'Only use it if the org formally defines this scope.',
+    'Accurate but generic':'Accurate, but almost any front end engineer could hold it.',
+    'Workable':'Usable, with the trade-offs listed below.'}[r.v]||r.vt;
+  $('summary').textContent=`${title} reads as ${ident}${lensP}${auth}. ${s2} ${s3}`;
+
+  // audiences
+  const A=[];
+  A.push(['Engineers on the team',
+    (p.head==='N'&&e.N==='Lead'?'They will read this as their lead and expect them to set standards, settle debates and unblock work.'
+    :e.N==='Architect'?'They will expect them to own structure: component architecture, patterns and the big technical choices.'
+    :e.P==='Engineer'?'Reads as a peer engineer. They will expect production code, solid reviews and real technical depth.'
+    :'Reads as a hands-on peer. Some engineers quietly rank Developer a notch below Engineer.')
+    + (pos==='core'||r.des>=70?' Some may file them as the design person who codes rather than a core engineer.':X?' The lens marks them as an interface specialist, which usually earns respect for polish and UX judgment.':'')
+    + (p.nTail?' The part after the dash tells them which area they answer to this person on.':'')]);
+  A.push(['Designers',
+    !X?'Nothing here hints at a design background, so designers may not know to lean on them unless told.'
+    :r.des>=70?'Designers may keep sending them design work, reviews and mockup requests, which can pull them back into the old role.'
+    :r.des>=40?'Designers will see a partner in engineering who speaks their language, a good bridge for handoffs.'
+    :'Designers will see an engineer with some interest in their work, though the lens is understated.']);
+  A.push(['Managers and leadership',
+    hasN?'Implies an area of ownership. Leadership will hold them accountable for '+dName+' quality and delivery, not just their own tickets.'
+    :lvl==='Lead'?'Signals they are the go-to technical voice, though without a formal area of ownership.'
+    :lvl==='Senior'?'Signals experience and independence without implying direct reports.'
+    :'Neutral. Leadership will judge seniority by level band and the work itself rather than the title.']);
+  A.push(['HR and compensation',
+    ({comma:'Fits the common title-plus-specialty format that most HR systems use.',
+      paren:'Parentheses are often stripped or cut off in HR systems, badges and email signatures.',
+      dash:'Maps cleanly to a job code, but can feel bureaucratic when spoken out loud.',
+      none:'A single phrase, easy to enter and match to a job family.'}[p.sep])
+    +(p.stacked?' Developer Lead style titles usually tie to a team-lead rung and its pay band.':'')
+    +(e.P?' In many orgs Engineer and Developer sit in different job families with different bands, so the noun choice can matter for pay.':'')]);
+  A.push(['Recruiters and the outside market',
+    (r.clr>=75?'Easy to search and benchmark against common postings.':r.clr>=60?'Searchable, but a recruiter may need a moment to place it.':'Unusual format. It may not show up in searches and will likely need explaining.')
+    +(e.D!=='Front End'?' Using Web can pull in agency and CMS roles when benchmarking salary.':'')
+    +(X==='Design'?' Design Engineer is well known at product-led companies but unfamiliar at traditional ones.':'')
+    +(X==='UX'&&pos!=='front'?' UX Engineer varies a lot: some companies mean production code, others mean prototyping.':'')]);
+  $('aud').innerHTML=A.map(a=>`<li><b>${esc(a[0])}</b>${esc(a[1])}</li>`).join('');
+
+  // expectations
+  const E=['Building and shipping '+dName+' features'];
+  if(e.P==='Engineer'||e.N==='Architect')E.push('Code quality, testing, performance and maintainability');
+  if(e.P==='Developer')E.push('Fast, hands-on delivery and practical problem solving');
+  if(X==='UX')E.push('Usability, interaction details and accessibility');
+  if(X==='UI')E.push('Component libraries, visual consistency and design system implementation');
+  if(X==='Design')E.push('Design input, and possibly mockups or design reviews');
+  if(e.N==='Lead'||lvl==='Lead')E.push('Setting standards, reviewing code, mentoring and unblocking others');
+  if(e.N==='Architect')E.push('Architecture decisions, patterns and technology choices');
+  if(lvl==='Senior')E.push('Owning features end to end with little supervision, and mentoring');
+  if(p.nTail)E.push('Representing the area after the dash in planning and cross-team conversations');
+  $('exp').innerHTML=E.map(x=>`<li>${esc(x)}</li>`).join('');
+
+  // strengths and risks
+  const S=[],R=[];
+  if(r.eng>=70)S.push('Clear engineering identity');
+  if(X&&r.des>=25&&r.des<70)S.push('Design background is visible without defining them');
+  if(r.clr>=75)S.push('Easy for anyone to understand and benchmark');
+  if(r.lead>=30&&r.lead<60)S.push('Does not overclaim authority');
+  if(!lvl&&!hasN)S.push('Stays neutral and lets the level band carry seniority');
+  if(words<=4)S.push('Short enough for signatures and org charts');
+  if(p.sep==='comma')S.push('Fits standard HR title formats');
+  if(r.des>=70)R.push('May keep pulling them into design work');
+  if(r.lead>=75)R.push('Implies authority that the actual role has to back up');
+  if(r.clr<60)R.push('Unusual format that may need explaining');
+  if(r.eng<55)R.push('Engineering credibility is underplayed');
+  if(!X)R.push('The design background is invisible');
+  if(words>5)R.push('Long, so others will likely shorten it');
+  if(e.D==='Web')R.push('Web alone can read as dated or site-focused');
+  if(e.D==='Front End Web')R.push('Front End Web is redundant to many engineers');
+  if(p.sep==='paren')R.push('The part in parentheses tends to get dropped');
+  if(!S.length)S.push('Distinctive, if the org is open to unusual titles');
+  if(!R.length)R.push('Few real risks. Mostly a matter of org conventions');
+  $('pros').innerHTML=S.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('cons').innerHTML=R.map(x=>`<li>${esc(x)}</li>`).join('');
+
+  // alternatives
+  const sim=a=>['S','X','D','P','N'].filter(k=>eff(a)[k]===e[k]).length;
+  const pool=ALL.filter(a=>compose(a)!==title).map(a=>({a,r:read(a),s:sim(a)}));
+  const used=new Set(),alts=[];
+  const add=(label,f)=>{const best=pool.filter(x=>!used.has(compose(x.a))).map(x=>({x,v:f(x)})).filter(y=>y.v!==null).sort((m,n)=>n.v-m.v)[0];if(best){used.add(compose(best.x.a));alts.push([label,best.x.a])}};
+  add('Clearer to outsiders',x=>x.r.clr-r.clr>=6?x.r.clr-r.clr+x.s*4:null);
+  add('More engineering-forward',x=>x.r.eng-r.eng>=6?x.r.eng-r.eng+x.s*4:null);
+  add('Less authority implied',x=>r.lead-x.r.lead>=10&&x.r.clr>=65?r.lead-x.r.lead+x.s*4:null);
+  add(X?'Lighter on design':'Shows the design background',x=>(X?r.des-x.r.des>=10&&x.r.des>=20:x.r.des>=30&&x.r.des<65)?(X?r.des-x.r.des:20)+x.s*4:null);
+  $('alts').innerHTML=alts.map((x,i)=>`<li data-i="${i}">${esc(compose(x[1]))}<span>${esc(x[0])}, ${esc(read(x[1]).v.toLowerCase())}</span></li>`).join('');
+  $('alts').querySelectorAll('li').forEach(el=>el.addEventListener('click',()=>{load(alts[+el.dataset.i][1]);scrollTo({top:0,behavior:'smooth'})}));
+}
+function save(){try{window.claude?.hot?.snapshot?.(()=>state)}catch(e){}}
+
+function start(d){
+  if(d&&d.cur&&'pat' in d.cur&&!['Staff','Principal'].includes(d.cur.S))state={cur:d.cur,locks:d.locks||{},hist:(d.hist||[]).filter(x=>!['Staff','Principal'].includes(x.S)),mode:d.mode||'Mix'};
+  if(!state.hist.length)state.hist=[{...state.cur}];
+  buildModes();buildReels();buildAll();render();
+  $('spin').addEventListener('click',spin);
+  addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();spin()}});
+}
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}catch(e){start({})}
+}
+</script>
+
+</body>
+</html>
