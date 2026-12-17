@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Title tumbler</title>
-<meta name="claude:search" content="A slot-machine style spinner that builds job titles from a small set of keywords such as Senior, Lead, UX, UI, Front End, Engineer and Developer. Each spin picks a title structure, with dashes, commas, parentheses or stacked nouns, fills it with the words and shows a detailed read of how it is likely to be perceived: meters, how engineers, designers, leadership, HR and recruiters see it, expected duties, strengths, risks and nearby alternatives. Reels can be locked, lens words can be mixed in, always used or left out, past spins are kept in a history list, and every unique combination can be browsed and filtered. Dark, minimal interface.">
+<meta name="claude:search" content="A slot-machine style spinner that builds job titles from a small set of keywords such as Senior, Lead, UX, UI, Front End, Web, Marketing, Digital, Solutions, Prototyping, Platform, Engineer, Developer and Technologist. Each spin picks a title structure, with dashes, commas, parentheses or stacked nouns, fills it with the words and shows a detailed read of how it is likely to be perceived: meters, how engineers, designers, leadership, HR and recruiters see it, expected duties, strengths, risks and nearby alternatives. Reels can be locked, lens words can be mixed in, always used or left out, past spins are kept in a history list, and every unique combination can be browsed and filtered. Dark, minimal interface.">
 <link id="favicon" rel="icon" type="image/png">
 <style>
 :root{color-scheme:dark;--bg:#141414;--card:#1c1c1c;--inset:#202020;--line:rgba(255,255,255,0.08);--ink:#f2f2f2;--dim:rgba(255,255,255,0.55);--faint:rgba(255,255,255,0.35);--amber:#FFBE5F;--amberline:rgba(255,190,95,0.35);--ease:cubic-bezier(.2,.7,.2,1)}
@@ -195,34 +195,40 @@ const REELS=[
   {k:'pat',label:'Structure'},
   {k:'S',label:'Level',opts:['Senior','Lead','']},
   {k:'X',label:'Lens',opts:['UX','UI','Design','']},
-  {k:'D',label:'Discipline',opts:['Front End','Front End Web','Web']},
-  {k:'P',label:'Person',opts:['Engineer','Developer']},
+  {k:'D',label:'Area',opts:['Front End','Front End Web','Web','Website','Digital','Marketing','AI']},
+  {k:'F',label:'Focus',opts:['','Solutions','Prototyping','Rapid Prototyping','Platform','Experience','Technical']},
+  {k:'P',label:'Person',opts:['Engineer','Developer','Technologist']},
   {k:'N',label:'Position',opts:['Lead','Architect']}
 ];
 const PATS=[
-  {t:'{S} {X} {D} {P}',lens:'front',head:'P',sep:'none',note:'Classic stack: modifiers in front, the person noun last. Reads as an engineer with a lens.'},
-  {t:'{S} {D} {X} {P}',lens:'core',head:'P',sep:'none',note:'The lens sits right next to the noun, so the identity drifts toward the lens team.'},
-  {t:'{S} {D} {P}, {X}',lens:'tail',head:'P',sep:'comma',note:'The comma turns the lens into an org placement. Easiest for HR systems and LinkedIn.'},
-  {t:'{S} {X} {P} ({D})',lens:'core',head:'P',sep:'paren',note:'The parenthetical makes the discipline a footnote, so the lens becomes the identity.'},
-  {t:'{S} {D} {P} ({X})',lens:'tail',head:'P',sep:'paren',note:'Lens in parentheses: engineering first, with the lens as a quiet qualifier.'},
-  {t:'{S} {X} {P} – {D}',lens:'core',head:'P',sep:'dash',note:'The dash reads like an HR job code: identity on the left, specialization on the right.'},
-  {t:'{X} {P} – {D} {N}',lens:'core',head:'P',sep:'dash',nTail:true,note:'Two-part title: a person on the left, a position on the right. Says they lead whatever follows the dash.'},
-  {t:'{D} {P} – {X} {N}',lens:'tail',head:'P',sep:'dash',nTail:true,note:'Engineering identity first, then a leadership role inside the lens group.'},
-  {t:'{X} {N} – {D}',lens:'core',head:'N',sep:'dash',note:'No person noun at all. It is purely a position, scoped by the dash.'},
-  {t:'{D} {N}, {X}',lens:'tail',head:'N',sep:'comma',note:'Position first, org placement after the comma. Sounds like org-chart authority.'},
-  {t:'{S} {X} {D} {N}',lens:'front',head:'N',sep:'none',note:'Ends on a position noun, so it reads as a role they hold, not just expertise.'},
+  {t:'{S} {X} {D} {F} {P}',lens:'front',head:'P',sep:'none',note:'Classic stack: modifiers in front, the person noun last. Reads as a specialist with a lens.'},
+  {t:'{S} {D} {X} {F} {P}',lens:'core',head:'P',sep:'none',note:'The lens sits right next to the noun, so the identity drifts toward the lens team.'},
+  {t:'{S} {D} {F} {P}, {X}',lens:'tail',head:'P',sep:'comma',note:'The comma turns the lens into an org placement. Easiest for HR systems and LinkedIn.'},
+  {t:'{S} {X} {F} {P} ({D})',lens:'core',head:'P',sep:'paren',note:'The parenthetical makes the area a footnote, so the lens becomes the identity.'},
+  {t:'{S} {D} {F} {P} ({X})',lens:'tail',head:'P',sep:'paren',note:'Lens in parentheses: the area and role first, with the lens as a quiet qualifier.'},
+  {t:'{S} {X} {F} {P} – {D}',lens:'core',head:'P',sep:'dash',note:'The dash reads like an HR job code: identity on the left, specialization on the right.'},
+  {t:'{X} {P} – {D} {F} {N}',lens:'core',head:'P',sep:'dash',nTail:true,note:'Two-part title: a person on the left, a position on the right. Says they lead whatever follows the dash.'},
+  {t:'{D} {P} – {X} {F} {N}',lens:'tail',head:'P',sep:'dash',nTail:true,note:'Specialist identity first, then a leadership role inside the lens group.'},
+  {t:'{X} {F} {N} – {D}',lens:'core',head:'N',sep:'dash',note:'No person noun at all. It is purely a position, scoped by the dash.'},
+  {t:'{D} {F} {N}, {X}',lens:'tail',head:'N',sep:'comma',note:'Position first, org placement after the comma. Sounds like org-chart authority.'},
+  {t:'{S} {X} {D} {F} {N}',lens:'front',head:'N',sep:'none',note:'Ends on a position noun, so it reads as a role they hold, not just expertise.'},
   {t:'{X} {D} {P} {N}',lens:'front',head:'N',sep:'none',stacked:true,note:'Stacked nouns (Developer Lead) read like a team-lead rung on an HR ladder.'},
   {t:'{D} {P} {N} – {X}',lens:'tail',head:'N',sep:'dash',stacked:true,note:'A ladder role with the specialty tacked on after the dash, like Web Developer Lead – Front End.'},
-  {t:'{S} {P}, {D}',lens:null,head:'P',sep:'comma',note:'Generic noun up front, specialty after the comma. Reads like a big-company job code.'}
+  {t:'{S} {F} {P}, {D}',lens:null,head:'P',sep:'comma',note:'Generic noun up front, area after the comma. Reads like a big-company job code.'},
+  {t:'{S} {X} {F} {P}',lens:'front',head:'P',sep:'none',note:'Short and direct, with no area named. The lens and noun carry it alone, like Design Technologist.'}
 ];
-const NAMES={S:'Level',X:'Lens',D:'Disc',P:'Person',N:'Position'};
+const NAMES={S:'Level',X:'Lens',D:'Area',F:'Focus',P:'Person',N:'Position'};
+// which nouns each focus word can sit in front of
+const FOK={Solutions:['Engineer','Architect'],Prototyping:['Engineer','Developer','Lead'],'Rapid Prototyping':['Engineer','Lead'],
+  Platform:['Engineer','Lead','Architect'],Experience:['Engineer','Architect','Technologist'],Technical:['Lead']};
 REELS[0].opts=PATS.map((_,i)=>i);
+PATS.forEach(x=>{const m=x.t.match(/\{F\} \{(\w)\}/);x.fT=m?m[1]:null});
 const patLabel=i=>PATS[i].t.replace(/\{(\w)\}/g,(_,k)=>NAMES[k]);
 const uses=(i,k)=>PATS[i].t.includes('{'+k+'}');
 const H=44;
 const lockIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-let state={cur:{pat:0,S:'',X:'UX',D:'Front End',P:'Developer',N:'Lead'},locks:{},hist:[],mode:'Mix'};
+let state={cur:{pat:0,S:'',X:'UX',D:'Front End',F:'',P:'Developer',N:'Lead'},locks:{},hist:[],mode:'Mix'};
 let spinning=false;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -235,9 +241,24 @@ function eff(t){
   let N=uses(t.pat,'N')?t.N:'';
   if(p.stacked&&N==='Architect')N='Lead';
   const dropped=!!S&&S===N; if(dropped)S='';
-  return {p,S,X:uses(t.pat,'X')?t.X:'',D:t.D,P:uses(t.pat,'P')?t.P:'',N,dropped};
+  const P=uses(t.pat,'P')?t.P:'';
+  let F=uses(t.pat,'F')?(t.F||''):'';
+  const target=p.fT==='P'?P:N;
+  const badF=!!F&&!(FOK[F]||[]).includes(target);
+  let D=uses(t.pat,'D')?t.D:'';
+  if(F==='Rapid Prototyping')D='';
+  return {p,S,X:uses(t.pat,'X')?t.X:'',D,F,P,N,dropped,badF};
 }
-function awkward(t){const e=eff(t);return !e.X&&([6,7,8].includes(t.pat)||([3,5,13].includes(t.pat)&&!e.S))}
+function awkward(t){
+  const e=eff(t);
+  if(e.badF)return true;
+  if(t.D==='AI'&&uses(t.pat,'D')&&e.F!=='Prototyping')return true;
+  if(e.p.stacked&&e.P==='Technologist')return true;
+  if(e.X==='Design'&&e.D==='Marketing')return true;
+  return !e.X&&([6,7,8].includes(t.pat)||([3,5,13].includes(t.pat)&&!e.S));
+}
+function sepOf(t){const s=compose(t);return s.includes('(')?'paren':s.includes(' – ')?'dash':s.includes(',')?'comma':'none'}
+function noteOf(t){const e=eff(t);return sepOf(t)===e.p.sep?e.p.note:PATS[e.p.head==='N'?10:0].note}
 function compose(t){
   const e=eff(t);
   let s=e.p.t.replace(/\{(\w)\}/g,(_,k)=>e[k]||'');
@@ -248,22 +269,28 @@ function compose(t){
 function read(t){
   const e=eff(t),p=e.p,X=e.X,pos=X?p.lens:null,hasN=!!e.N,lvl=e.S;
   const words=compose(t).split(/\s+/).filter(w=>w!=='–').length;
-  let eng=(p.head==='P'?{Engineer:80,Developer:66}[e.P]:{Lead:58,Architect:84}[e.N]+(e.P==='Engineer'?6:0))
-    +(p.nTail?-4:0)+{'Front End':0,'Front End Web':-6,'Web':-12}[e.D]
-    +{UX:-4,UI:0,Design:-8,'':6}[X]+(pos?{front:0,core:-22,tail:6}[pos]:0)+(p.stacked?-4:0);
-  let des=X?{UX:58,UI:46,Design:72}[X]+{front:0,core:18,tail:-14}[pos]:8;
-  if(e.D==='Web')des+=4;
+  const F=e.F;
+  let eng=(p.head==='P'?{Engineer:80,Developer:66,Technologist:58}[e.P]:{Lead:58,Architect:84}[e.N]+(e.P==='Engineer'?6:0))
+    +(p.nTail?-4:0)+({'Front End':0,'Front End Web':-6,'Web':-12,Website:-12,Digital:-10,Marketing:-16,AI:2}[e.D]||0)
+    +{UX:-4,UI:0,Design:-8,'':6}[X]+(pos?{front:0,core:-22,tail:6}[pos]:0)+(p.stacked?-4:0)
+    +({Solutions:-6,Prototyping:-4,'Rapid Prototyping':-8,Platform:8,Experience:-6,Technical:6}[F]||0);
+  let des=(X?{UX:58,UI:46,Design:72}[X]+{front:0,core:18,tail:-14}[pos]:8)
+    +({Web:4,Marketing:4,Digital:4}[e.D]||0)
+    +({Experience:14,Prototyping:10,'Rapid Prototyping':8}[F]||0)+(e.P==='Technologist'?10:0);
   let lead={'':22,Senior:42,Lead:66}[lvl]
-    +(hasN?(e.N==='Lead'?22:12):0)+(p.nTail?-4:0)+(e.dropped?14:0);
+    +(hasN?(e.N==='Lead'?22:12):0)+(p.nTail?-4:0)+(e.dropped?14:0)
+    +(hasN?({Technical:6,Platform:4,Experience:4}[F]||0):0);
   let clr=82+{UX:-4,UI:0,Design:-12,'':6}[X]
-    +{none:0,comma:4,paren:-12,dash:-8}[p.sep]+(pos==='core'?-10:0)
-    +{'Front End':0,'Front End Web':-10,'Web':-4}[e.D]+(e.N==='Architect'?-6:0)
-    +(p.stacked?-8:0)+(words>5?-6:0);
+    +{none:0,comma:4,paren:-12,dash:-8}[sepOf(t)]+(pos==='core'?-10:0)
+    +({'Front End':0,'Front End Web':-10,'Web':-4,Website:-4,Digital:-6,Marketing:-2,AI:-4}[e.D]||0)+(e.N==='Architect'?-6:0)
+    +(p.stacked?-8:0)+(words>5?-6:0)+(e.P==='Technologist'?-10:0)
+    +({Solutions:-2,Prototyping:-4,'Rapid Prototyping':-6,Experience:-8,Technical:2}[F]||0);
   eng=clamp(eng);des=clamp(des);lead=clamp(lead);clr=clamp(clr);
 
   let v,vt;
   if(des>=70){v='Leans back to design';vt='Readers may expect them to keep designing.'}
   else if(e.N==='Architect'||lead>=85){v='Check the ladder';vt='Only safe if the org formally has this scope.'}
+  else if(e.D==='Marketing'||F==='Solutions'){v='Shifts the track';vt='Signals a different kind of job, marketing or client-facing, not just a new title.'}
   else if(!lvl&&!hasN&&des<25){v='Plain and neutral';vt='No level and no lens. Simple, but the design background is not visible.'}
   else if(hasN||lvl==='Lead'){v='Lead only if it is real';vt='Fits if they set direction. Otherwise it can feel like posturing.'}
   else if(!lvl&&!hasN&&eng>=60&&des>=25){v='Strong fit';vt='Clear engineering identity with the design background visible. Seniority is left to the level band.'}
@@ -271,7 +298,7 @@ function read(t){
   else if(des<25){v='Accurate but generic';vt='The design background drops out of the title.'}
   else{v='Workable';vt='Reads fine, with a few trade-offs below.'}
 
-  const n=[['Structure',p.note]];
+  const n=[['Structure',noteOf(t)]];
   if(uses(t.pat,'S'))n.push(['Level',e.dropped?'Lead already appears as the position, so it shows up once.':{
     '':'No seniority word. Many orgs keep titles plain and let the level band carry seniority.',
     Senior:'Keeps the level intact without claiming formal authority.',
@@ -280,11 +307,22 @@ function read(t){
     UI:'UI ties to the visible interface and is the most common lens in engineering titles.',
     Design:'Design is the strongest design signal and tends to invite design requests.',
     '':'No lens, so the design background disappears from the title.'}[X]]);
-  n.push(['Discipline',{'Front End':'Front End is the standard term recruiters and engineers search for.',
+  if(e.D)n.push(['Area',{'Front End':'Front End is the standard term recruiters and engineers search for.',
     'Front End Web':'Adding Web narrows scope to the browser and makes the title longer.',
-    'Web':'Web alone feels broader and a bit dated, closer to sites than applications.'}[e.D]]);
+    'Web':'Web alone feels broader and a bit dated, closer to sites than applications.',
+    'Website':'Website is concrete and plain, tied to the company site more than products.',
+    'Digital':'Digital is broad and business-flavored, common in agencies and marketing orgs.',
+    'Marketing':'Marketing places them in the marketing world: landing pages, campaigns, analytics and martech.',
+    'AI':'AI paired with Prototyping signals fast experiments with AI tools and models.'}[e.D]]);
+  if(F)n.push(['Focus',{Solutions:'Solutions often means client-facing or pre-sales engineering at tech companies. Internally it reads as building fixes for business needs.',
+    Prototyping:'Prototyping signals speed and exploration over production hardening.',
+    'Rapid Prototyping':'Rapid Prototyping leans even harder on speed. People expect quick proofs, not shipped code, and the area word drops away.',
+    Platform:'Platform implies ownership of shared tooling and infrastructure others build on.',
+    Experience:'Experience is broad and strategic, tying the role to customer journeys across channels.',
+    Technical:'Technical Lead is a well-known role: the senior technical voice on a team, not necessarily a manager.'}[F]]);
   if(e.P)n.push(['Person',{Engineer:'Engineer reads rigorous and systems-minded.',
-    Developer:'Developer reads hands-on, and slightly less senior in many tech orgs.'}[e.P]]);
+    Developer:'Developer reads hands-on, and slightly less senior in many tech orgs.',
+    Technologist:'Technologist is a hybrid noun, part technical and part strategic. Common in design and marketing orgs, less so in engineering.'}[e.P]]);
   if(e.N)n.push(['Position',{Lead:'Lead as a noun is a position: people assume a team or area they own.',
     Architect:'Architect implies system-level decisions and ownership of the structure.'}[e.N]]);
   return {eng,des,lead,clr,v,vt,n};
@@ -292,8 +330,11 @@ function read(t){
 
 const MODES=[['Mix','Mix'],['Always','Always use'],['Never','Never use']];
 const W={
-  pat:PATS.map(x=>x.t.includes('{N}')?0.45:3),
+  pat:PATS.map(x=>x.t.includes('{N}')?0.6:3),
   S:{'':80,Senior:15,Lead:5},
+  D:{'Front End':30,'Front End Web':5,Web:16,Website:9,Digital:13,Marketing:13,AI:14},
+  F:{'':40,Solutions:10,Prototyping:16,'Rapid Prototyping':8,Platform:12,Experience:10,Technical:12},
+  P:{Engineer:42,Developer:30,Technologist:28},
   N:{Lead:70,Architect:30}
 };
 function wpick(r){
@@ -339,7 +380,7 @@ function spin(){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const next={...state.cur};
   let tries=0;
-  do{free.forEach(r=>next[r.k]=pickFor(r));tries++}while((compose(next)===compose(state.cur)||awkward(next))&&tries<30);
+  do{free.forEach(r=>next[r.k]=pickFor(r));tries++}while((compose(next)===compose(state.cur)||awkward(next))&&tries<200);
   let done=0;
   free.forEach((r,i)=>{
     const n=10+i*3,words=[state.cur[r.k]];
@@ -365,11 +406,11 @@ function finish(next){
 function load(t){if(spinning)return;state.cur={...t};REELS.forEach(r=>setStrip(r,[state.cur[r.k]]));render();save()}
 
 const ALL=(()=>{const seen=new Set(),out=[];
-  PATS.forEach((_,pat)=>{for(const S of REELS[1].opts)for(const X of REELS[2].opts)for(const D of REELS[3].opts)for(const P of REELS[4].opts)for(const N of REELS[5].opts){
-    const t={pat,S,X,D,P,N},s=compose(t);if(seen.has(s)||awkward(t))continue;seen.add(s);out.push(t)}});
+  PATS.forEach((_,pat)=>{for(const S of REELS[1].opts)for(const X of REELS[2].opts)for(const D of REELS[3].opts)for(const F of REELS[4].opts)for(const P of REELS[5].opts)for(const N of REELS[6].opts){
+    const t={pat,S,X,D,F,P,N},s=compose(t);if(seen.has(s)||awkward(t))continue;seen.add(s);out.push(t)}});
   return out})();
 let vf='All',shown=30;
-const VERDICTS=['All','Strong fit','Plain and neutral','Accurate but generic','Lead only if it is real','Leans back to design','Check the ladder','Workable'];
+const VERDICTS=['All','Strong fit','Plain and neutral','Accurate but generic','Lead only if it is real','Shifts the track','Leans back to design','Check the ladder','Workable'];
 function buildAll(){
   $('vf').innerHTML=VERDICTS.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v===vf}">${v}</button>`).join('');
   $('vf').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{vf=b.dataset.v;shown=30;$('vf').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderAll()}));
@@ -408,14 +449,14 @@ function render(){
 function deep(t,r){
   const e=eff(t),p=e.p,X=e.X,pos=X?p.lens:null,hasN=!!e.N,lvl=e.S,title=compose(t);
   const words=title.split(/\s+/).filter(w=>w!=='–').length;
-  const dName={'Front End':'front end','Front End Web':'browser-based front end','Web':'web'}[e.D];
+  const dName=({'Front End':'front end','Front End Web':'browser-based front end','Web':'web','Website':'website','Digital':'digital','Marketing':'marketing web','AI':'AI prototype'}[e.D]||(e.F?e.F.toLowerCase():'front end'));
 
   // at a glance
-  const ident=p.head==='P'?(e.P==='Engineer'?'an engineer':'a hands-on developer')
+  const ident=p.head==='P'?({Engineer:'an engineer',Developer:'a hands-on developer',Technologist:'a technologist who bridges tools, teams and code'}[e.P])
     :(e.N==='Architect'?'a technical owner of the '+dName+' structure':'a position, the person in charge of '+dName+' work');
   const lensP=r.des>=70?' who is still close to design':r.des>=40?' with a strong eye for the interface':r.des>=25?' with some design sensibility':'';
   const auth=r.lead>=75?', and it claims clear authority':r.lead>=55?', with a noticeable leadership signal':r.lead>=35?', experienced without claiming authority':', with seniority left to the level band';
-  const sepP={none:'',comma:' The comma reads as org placement rather than identity.',paren:' The parentheses make one word a qualifier that often gets dropped.',dash:' The dash splits it into two parts, which reads like an internal job code.'}[p.sep];
+  const sepP={none:'',comma:' The comma reads as org placement rather than identity.',paren:' The parentheses make one word a qualifier that often gets dropped.',dash:' The dash splits it into two parts, which reads like an internal job code.'}[sepOf(t)];
   const s2=sepP?sepP.trim():!X?'Nothing in it hints at the design background.':r.des>=70?'The lens is strong enough that people may still see them as a designer.':'The '+X+' lens keeps the design background visible without making it the job.';
   const s3={'Strong fit':'A good match for a strong front end engineer with a design past.',
     'Plain and neutral':'Safe and clear, but it leaves out what makes this person different.',
@@ -423,6 +464,7 @@ function deep(t,r){
     'Leans back to design':'Better suited to a hybrid role than a clean move into engineering.',
     'Check the ladder':'Only use it if the org formally defines this scope.',
     'Accurate but generic':'Accurate, but almost any front end engineer could hold it.',
+    'Shifts the track':'Choose it only if the job is really moving in that direction.',
     'Workable':'Usable, with the trade-offs listed below.'}[r.v]||r.vt;
   $('summary').textContent=`${title} reads as ${ident}${lensP}${auth}. ${s2} ${s3}`;
 
@@ -431,6 +473,7 @@ function deep(t,r){
   A.push(['Engineers on the team',
     (p.head==='N'&&e.N==='Lead'?'They will read this as their lead and expect them to set standards, settle debates and unblock work.'
     :e.N==='Architect'?'They will expect them to own structure: component architecture, patterns and the big technical choices.'
+    :e.P==='Technologist'?'Engineers may see Technologist as less hands-on than Engineer, closer to tooling, strategy and connecting systems.'
     :e.P==='Engineer'?'Reads as a peer engineer. They will expect production code, solid reviews and real technical depth.'
     :'Reads as a hands-on peer. Some engineers quietly rank Developer a notch below Engineer.')
     + (pos==='core'||r.des>=70?' Some may file them as the design person who codes rather than a core engineer.':X?' The lens marks them as an interface specialist, which usually earns respect for polish and UX judgment.':'')
@@ -449,12 +492,17 @@ function deep(t,r){
     ({comma:'Fits the common title-plus-specialty format that most HR systems use.',
       paren:'Parentheses are often stripped or cut off in HR systems, badges and email signatures.',
       dash:'Maps cleanly to a job code, but can feel bureaucratic when spoken out loud.',
-      none:'A single phrase, easy to enter and match to a job family.'}[p.sep])
+      none:'A single phrase, easy to enter and match to a job family.'}[sepOf(t)])
     +(p.stacked?' Developer Lead style titles usually tie to a team-lead rung and its pay band.':'')
     +(e.P?' In many orgs Engineer and Developer sit in different job families with different bands, so the noun choice can matter for pay.':'')]);
   A.push(['Recruiters and the outside market',
     (r.clr>=75?'Easy to search and benchmark against common postings.':r.clr>=60?'Searchable, but a recruiter may need a moment to place it.':'Unusual format. It may not show up in searches and will likely need explaining.')
-    +(e.D!=='Front End'?' Using Web can pull in agency and CMS roles when benchmarking salary.':'')
+    +(['Web','Front End Web','Website'].includes(e.D)?' Using Web can pull in agency and CMS roles when benchmarking salary.':'')
+    +(e.D==='Marketing'?' Marketing titles benchmark against martech and growth roles, which often pay differently from product engineering.':'')
+    +(e.D==='Digital'?' Digital is common in agencies and enterprise marketing, so comparisons will skew that way.':'')
+    +(e.F==='Solutions'?' Solutions Engineer often surfaces pre-sales roles in searches.':'')
+    +(e.P==='Technologist'?' Technologist is less searchable than Engineer.':'')
+    +(/Prototyping/.test(e.F)?' Prototyping roles are rarer, so benchmarks are thin.':'')
     +(X==='Design'?' Design Engineer is well known at product-led companies but unfamiliar at traditional ones.':'')
     +(X==='UX'&&pos!=='front'?' UX Engineer varies a lot: some companies mean production code, others mean prototyping.':'')]);
   $('aud').innerHTML=A.map(a=>`<li><b>${esc(a[0])}</b>${esc(a[1])}</li>`).join('');
@@ -463,6 +511,15 @@ function deep(t,r){
   const E=['Building and shipping '+dName+' features'];
   if(e.P==='Engineer'||e.N==='Architect')E.push('Code quality, testing, performance and maintainability');
   if(e.P==='Developer')E.push('Fast, hands-on delivery and practical problem solving');
+  if(e.P==='Technologist')E.push('Choosing and connecting tools and platforms, not only writing code');
+  if(e.D==='Marketing')E.push('Landing pages, campaigns, tracking and martech integrations');
+  if(e.D==='AI')E.push('Experimenting with AI tools and models inside prototypes');
+  if(e.F==='Solutions')E.push('Turning business needs into working technical solutions, often with stakeholders in the room');
+  if(e.F==='Prototyping')E.push('Building quick prototypes to test ideas before full builds');
+  if(e.F==='Rapid Prototyping')E.push('Turning ideas into working prototypes in days, not weeks');
+  if(e.F==='Platform')E.push('Owning shared tooling, components and infrastructure others depend on');
+  if(e.F==='Experience')E.push('Shaping the end-to-end customer experience across pages and channels');
+  if(e.F==='Technical')E.push('Being the final technical voice on the team’s decisions');
   if(X==='UX')E.push('Usability, interaction details and accessibility');
   if(X==='UI')E.push('Component libraries, visual consistency and design system implementation');
   if(X==='Design')E.push('Design input, and possibly mockups or design reviews');
@@ -480,7 +537,7 @@ function deep(t,r){
   if(r.lead>=30&&r.lead<60)S.push('Does not overclaim authority');
   if(!lvl&&!hasN)S.push('Stays neutral and lets the level band carry seniority');
   if(words<=4)S.push('Short enough for signatures and org charts');
-  if(p.sep==='comma')S.push('Fits standard HR title formats');
+  if(sepOf(t)==='comma')S.push('Fits standard HR title formats');
   if(r.des>=70)R.push('May keep pulling them into design work');
   if(r.lead>=75)R.push('Implies authority that the actual role has to back up');
   if(r.clr<60)R.push('Unusual format that may need explaining');
@@ -489,14 +546,14 @@ function deep(t,r){
   if(words>5)R.push('Long, so others will likely shorten it');
   if(e.D==='Web')R.push('Web alone can read as dated or site-focused');
   if(e.D==='Front End Web')R.push('Front End Web is redundant to many engineers');
-  if(p.sep==='paren')R.push('The part in parentheses tends to get dropped');
+  if(sepOf(t)==='paren')R.push('The part in parentheses tends to get dropped');
   if(!S.length)S.push('Distinctive, if the org is open to unusual titles');
   if(!R.length)R.push('Few real risks. Mostly a matter of org conventions');
   $('pros').innerHTML=S.map(x=>`<li>${esc(x)}</li>`).join('');
   $('cons').innerHTML=R.map(x=>`<li>${esc(x)}</li>`).join('');
 
   // alternatives
-  const sim=a=>['S','X','D','P','N'].filter(k=>eff(a)[k]===e[k]).length;
+  const sim=a=>['S','X','D','F','P','N'].filter(k=>eff(a)[k]===e[k]).length;
   const pool=ALL.filter(a=>compose(a)!==title).map(a=>({a,r:read(a),s:sim(a)}));
   const used=new Set(),alts=[];
   const add=(label,f)=>{const best=pool.filter(x=>!used.has(compose(x.a))).map(x=>({x,v:f(x)})).filter(y=>y.v!==null).sort((m,n)=>n.v-m.v)[0];if(best){used.add(compose(best.x.a));alts.push([label,best.x.a])}};
@@ -510,7 +567,7 @@ function deep(t,r){
 function save(){try{window.claude?.hot?.snapshot?.(()=>state)}catch(e){}}
 
 function start(d){
-  if(d&&d.cur&&'pat' in d.cur&&!['Staff','Principal'].includes(d.cur.S))state={cur:d.cur,locks:d.locks||{},hist:(d.hist||[]).filter(x=>!['Staff','Principal'].includes(x.S)),mode:d.mode||'Mix'};
+  if(d&&d.cur&&'pat' in d.cur&&'F' in d.cur&&!['Staff','Principal'].includes(d.cur.S))state={cur:d.cur,locks:d.locks||{},hist:(d.hist||[]).filter(x=>'F' in x&&!['Staff','Principal'].includes(x.S)),mode:d.mode||'Mix'};
   if(!state.hist.length)state.hist=[{...state.cur}];
   buildModes();buildReels();buildAll();render();
   $('spin').addEventListener('click',spin);
